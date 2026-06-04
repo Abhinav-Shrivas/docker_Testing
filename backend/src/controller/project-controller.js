@@ -1,4 +1,5 @@
 const fs = require("node:fs/promises");
+const path = require("node:path");
 
 const randomNum = () => {
  const id = Math.floor(Math.random() * 10) + 1;
@@ -6,12 +7,19 @@ const randomNum = () => {
 };
 const getData = async (req, res) => {
   try {
-    const data = await fs.readFile("diary.json", "utf8");
+    console.log("hitting requestt")
+    const filePath = path.join(__dirname, "../diary.json");
+    const data = await fs.readFile(filePath, "utf8");
     const parsedData = JSON.parse(data);
+    console.log(parsedData)
     if (!parsedData.diary) {
-      throw new NotFoundError("Could not find any events.");
+      return res.status(404).json({
+        data: {},
+        success: false,
+        message: "Could not find any diary entries.",
+      });
     }
-    return res.status(201).json(parsedData );
+    return res.status(200).json(parsedData);
   } catch (err) {
     return res.status(500).json({
       data: {},
@@ -24,10 +32,11 @@ const getData = async (req, res) => {
 
 const addData = async (req, res) => {
   try {
-    const data = await fs.readFile("diary.json", "utf8");
+    const filePath = path.join(__dirname, "../diary.json");
+    const data = await fs.readFile(filePath, "utf8");
     const parseData = JSON.parse(data);
     parseData.diary.unshift({ ...req.body, id: randomNum() });
-    await fs.writeFile("diary.json", JSON.stringify(parseData));
+    await fs.writeFile(filePath, JSON.stringify(parseData));
     return res.status(201).json(parseData);
   } catch (err) {
     return res.status(500).json({
@@ -42,10 +51,11 @@ const addData = async (req, res) => {
 const deleteData = async (req, res) => {
   try {
     const id = req.params.id;
-    const data = await fs.readFile("diary.json", "utf8");
+    const filePath = path.join(__dirname, "../diary.json");
+    const data = await fs.readFile(filePath, "utf8");
     const parseData = JSON.parse(data);
     const newData = parseData.diary.filter((item) => item.id !== id);
-    await fs.writeFile("diary.json", JSON.stringify({diary : newData}));
+    await fs.writeFile(filePath, JSON.stringify({diary : newData}));
     return res.status(201).json({diary : newData});
   } catch (err) {
     return res.status(500).json({
@@ -60,11 +70,12 @@ const deleteData = async (req, res) => {
 const updateData = async (req, res) => {
   try {
     const id = req.params.id;
-    const data = await fs.readFile("diary.json", "utf8");
+    const filePath = path.join(__dirname, "../diary.json");
+    const data = await fs.readFile(filePath, "utf8");
     const parseData = JSON.parse(data);
     const idx = parseData.diary.findIndex(item => item.id === id);
     parseData.diary[idx] = {...req.body, id};
-    await fs.writeFile("diary.json", JSON.stringify(parseData));
+    await fs.writeFile(filePath, JSON.stringify(parseData));
     return res.status(201).json(parseData);
   } catch (err) {
     return res.status(500).json({

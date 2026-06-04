@@ -11,4 +11,9 @@ app.use((req, res, next) => {
   next();
 });
 app.use('',reqRoutes)
-app.listen(8080);
+const setAndStartServer = async () => {
+  app.listen(8080, async () => {
+    console.log(`server started at 8080`);
+  });
+};
+setAndStartServer();
